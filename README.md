@@ -1,94 +1,54 @@
-# Sistema de Gestión de Depósito
+# 📦 Gestión de Depósito
 
-Sistema web para gestionar inventario y localizar productos dentro de un depósito.
+Es una web para no volverse loco buscando cosas en el depósito. Tenés un plano con los sectores, buscás un producto y te dice dónde está y cuánto stock queda. Además te avisa qué hay que reponer o envasar antes de que se termine.
 
-## 🚀 Características
+👉 **Probala acá:** https://gestion-deposito.vercel.app
 
-- **Plano interactivo del depósito** con sectores visuales
-- **Búsqueda avanzada** de productos con filtros
-- **Gestión de stock** con importación desde CSV
-- **Alertas automáticas** para productos con stock bajo
-- **Actualización semanal** de inventario
-- **Panel de administración** completo
+> 💡 Si la base de datos no está conectada, la app arranca en **modo demo** con productos de ejemplo de una dietética (frutos secos, semillas, legumbres...). Se puede recorrer todo, pero los cambios no se guardan y la importación por CSV no está disponible. Los datos de muestra están en `app/data/demoData.ts`.
 
-## 🛠️ Tecnologías
+## Capturas
 
-- **Frontend**: Next.js 15, React 19, Tailwind CSS
-- **Backend**: Next.js API Routes
-- **Base de datos**: MongoDB
-- **UI**: shadcn/ui, Radix UI
-- **Iconos**: Lucide React
+| Plano del depósito | Productos a envasar |
+|---|---|
+| ![Plano del depósito](docs/capturas/plano.png) | ![Productos a envasar](docs/capturas/envasar.png) |
+| **Búsqueda de productos** | **Gestión de productos** |
+| ![Búsqueda de productos](docs/capturas/busqueda.png) | ![Gestión de productos](docs/capturas/productos.png) |
 
-## 📦 Instalación
+## ¿Qué se puede hacer?
 
-1. Clona el repositorio:
-\`\`\`bash
-git clone <tu-repositorio>
-cd warehouse-management
-\`\`\`
+- **Plano del depósito**: ves los sectores en un mapa, tocás uno y te muestra qué productos tiene y cuáles están con stock bajo.
+- **Buscar productos** por nombre, filtrar por tipo, formato o nivel de stock, y ver en qué sector están.
+- **Actualizar el stock con un CSV**: subís el archivo que exportás del sistema (código + stock) y se actualiza todo de una. Al final te dice cuántos se procesaron, cuántos se actualizaron y cuáles no encontró.
+- **Productos a envasar**: arma la lista de lo que está por debajo del mínimo, ordenada por lo que más falta. Cada uno se puede marcar como *en proceso* o *completado*.
+- **Gestión de productos**: alta, edición y asignación de sector.
 
-2. Instala las dependencias:
-\`\`\`bash
+## ¿Con qué está hecho?
+
+- **Next.js + React**, con **Tailwind** y componentes de **shadcn/ui**
+- **MongoDB Atlas** como base de datos, usando las API Routes de Next
+- Deploy en **Vercel**
+
+## Correrla en tu compu
+
+```bash
 npm install
-\`\`\`
-
-3. Configura las variables de entorno:
-\`\`\`bash
-cp .env.example .env.local
-\`\`\`
-
-4. Edita `.env.local` con tu conexión a MongoDB:
-\`\`\`env
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/warehouse_management
-\`\`\`
-
-5. Ejecuta el proyecto:
-\`\`\`bash
 npm run dev
-\`\`\`
+```
 
-## 🌐 Deployment en Vercel
+Necesitás un archivo `.env.local` con la conexión a MongoDB:
 
-1. Conecta tu repositorio a Vercel
-2. Configura las variables de entorno en Vercel Dashboard
-3. Deploy automático
+```
+MONGODB_URI=mongodb+srv://usuario:contraseña@tu-cluster.mongodb.net/warehouse_management
+```
 
-## 📊 Uso
+Y abrís http://localhost:3000.
 
-1. **Importar productos**: Sube tu CSV con la guía de producción
-2. **Actualizar stock**: Importa semanalmente el archivo de stock actual
-3. **Monitorear**: Revisa productos con stock bajo en tiempo real
-4. **Gestionar**: Edita productos y asignaciones de sectores
+## Formato del CSV de stock
 
-## 🔧 Variables de Entorno
+Separado por comas y con encabezados. Las columnas que importan son `CODIGO` y `STOCK`:
 
-- `MONGODB_URI`: Conexión a MongoDB Atlas
-- `NEXT_PUBLIC_APP_URL`: URL de la aplicación (opcional)
-
-## 📁 Estructura del Proyecto
-
-\`\`\`
-├── app/
-│   ├── api/                 # API Routes
-│   ├── components/          # Componentes React
-│   ├── hooks/              # Custom Hooks
-│   └── page.tsx            # Página principal
-├── lib/
-│   ├── models/             # Modelos de datos
-│   ├── services/           # Servicios de base de datos
-│   └── mongodb.js          # Conexión MongoDB
-├── scripts/                # Scripts de utilidad
-└── components/ui/          # Componentes UI (shadcn)
-\`\`\`
-
-## 🤝 Contribuir
-
-1. Fork el proyecto
-2. Crea una rama para tu feature
-3. Commit tus cambios
-4. Push a la rama
-5. Abre un Pull Request
-
-## 📄 Licencia
-
-MIT License
+```
+CODIGO,DESCRIPCION,PRECIO,COSTO,GANANCIA,MARGEN,STOCK
+218,Mix de Semillas 250gr,850,400,450,52.94,28
+116,Almendras Peladas 500gr,1200,600,600,50.00,45
+```

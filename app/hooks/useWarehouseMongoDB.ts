@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { DEMO_PRODUCTS, DEMO_SECTORS } from "../data/demoData"
 
 interface Product {
   _id?: string
@@ -33,40 +34,46 @@ export function useWarehouseMongoDB() {
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Modo demo: si la base no responde, se usan datos de muestra y los cambios quedan solo en memoria
+  const [isDemoMode, setIsDemoMode] = useState(false)
+
+  const enterDemoMode = () => {
+    setSectors(DEMO_SECTORS)
+    setProducts(DEMO_PRODUCTS)
+    setError(null)
+    setIsDemoMode(true)
+  }
 
   // Cargar sectores
   const loadSectors = async () => {
-    try {
-      const response = await fetch("/api/sectors")
-      if (!response.ok) throw new Error("Error loading sectors")
+    const response = await fetch("/api/sectors")
+    if (!response.ok) throw new Error("Error loading sectors")
 
-      const data = await response.json()
-      setSectors(data.sectors)
-    } catch (err) {
-      console.error("Error loading sectors:", err)
-      setError("Error cargando sectores")
-    }
+    const data = await response.json()
+    setSectors(data.sectors)
   }
 
   // Cargar productos
   const loadProducts = async () => {
-    try {
-      const response = await fetch("/api/products")
-      if (!response.ok) throw new Error("Error loading products")
+    const response = await fetch("/api/products")
+    if (!response.ok) throw new Error("Error loading products")
 
-      const data = await response.json()
-      setProducts(data.products)
-    } catch (err) {
-      console.error("Error loading products:", err)
-      setError("Error cargando productos")
-    }
+    const data = await response.json()
+    setProducts(data.products)
   }
 
   // Refrescar todos los datos
   const refreshData = async () => {
+    if (isDemoMode) return
     setIsLoading(true)
-    await Promise.all([loadSectors(), loadProducts()])
-    setIsLoading(false)
+    try {
+      await Promise.all([loadSectors(), loadProducts()])
+    } catch (err) {
+      console.warn("La base de datos no responde, se pasa a modo demo:", err)
+      enterDemoMode()
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   // Cargar datos iniciales
@@ -76,6 +83,10 @@ export function useWarehouseMongoDB() {
 
   // Buscar productos
   const searchProducts = async (query: string): Promise<Product[]> => {
+    if (isDemoMode) {
+      const q = query.toLowerCase()
+      return products.filter((p) => p.name.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q))
+    }
     try {
       const response = await fetch(`/api/products?search=${encodeURIComponent(query)}`)
       if (!response.ok) throw new Error("Error searching products")
@@ -105,6 +116,10 @@ export function useWarehouseMongoDB() {
 
   // Actualizar producto
   const updateProduct = async (updatedProduct: Product) => {
+    if (isDemoMode) {
+      setProducts((prev) => prev.map((product) => (product.codigo === updatedProduct.codigo ? updatedProduct : product)))
+      return
+    }
     try {
       console.log("Actualizando producto:", updatedProduct.codigo)
 
@@ -150,6 +165,10 @@ export function useWarehouseMongoDB() {
 
   // Agregar producto
   const addProduct = async (newProduct: Omit<Product, "_id" | "created_at" | "updated_at">) => {
+    if (isDemoMode) {
+      setProducts((prev) => [...prev, newProduct])
+      return
+    }
     try {
       const response = await fetch("/api/products", {
         method: "POST",
@@ -209,6 +228,7 @@ export function useWarehouseMongoDB() {
     products,
     isLoading,
     error,
+    isDemoMode,
     searchProducts,
     getProductsBySector,
     getLowStockProducts,

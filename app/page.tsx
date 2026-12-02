@@ -24,6 +24,7 @@ export default function WarehouseManagement() {
     refreshData,
     isLoading,
     error,
+    isDemoMode,
   } = useWarehouseMongoDB()
 
   if (error) {
@@ -62,6 +63,15 @@ export default function WarehouseManagement() {
           </div>
         </div>
       </header>
+
+      {isDemoMode && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+            <strong>Modo demo:</strong> estás viendo datos de ejemplo. Podés usar todo, pero los cambios no se guardan
+            al recargar la página.
+          </div>
+        </div>
+      )}
 
       {/* Navigation */}
       <nav className="bg-white border-b">
@@ -168,7 +178,14 @@ export default function WarehouseManagement() {
               <h2 className="text-2xl font-bold text-gray-900 mb-2">Gestión de Stock</h2>
               <p className="text-gray-600">Importa nuevos productos y actualiza el stock existente</p>
             </div>
-            <StockManagement onDataRefresh={refreshData} />
+            {isDemoMode ? (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-amber-800">
+                La importación y actualización de stock por CSV necesitan la base de datos, así que no están disponibles
+                en el modo demo.
+              </div>
+            ) : (
+              <StockManagement onDataRefresh={refreshData} />
+            )}
           </div>
         )}
 
